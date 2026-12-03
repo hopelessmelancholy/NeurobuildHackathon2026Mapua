@@ -1,5 +1,16 @@
 # NeurobuildHackathon2026Mapua
 
+## Project layout
+
+| Part | Location | Start here |
+| --- | --- | --- |
+| NeuroPet web UI, virtual pet, and browser gaze tracking | [`neuropet/src/`](neuropet/src/) | [NeuroPet setup](neuropet/README.md) |
+| NeuroPet Python API and native Windows activity tracking | [`neuropet/backend/`](neuropet/backend/) | [Windows backend setup](neuropet/README.md#native-windows-quick-start-full-camera--active-app--alt-tab-tracking) |
+| Standalone Rust ActivityWatch client and smoke-test CLI | [`src/`](src/) and [`tests/`](tests/) | [ActivityWatch setup](#windows-demo-activitywatch-setup) |
+| Hackathon presentation | [`presentation.html`](presentation.html) | Open in a browser |
+
+NeuroPet’s Python backend handles native Windows activity tracking. It can also [display ActivityWatch’s last recorded app and idle status](neuropet/README.md#optional-show-activitywatch-status-in-neuropet) when enabled. The Rust client remains a separate smoke-test tool.
+
 ## Windows demo: ActivityWatch setup
 
 1. On the demo PC, install [ActivityWatch v0.14.3 for Windows x64](https://github.com/ActivityWatch/activitywatch/releases/download/v0.14.3/activitywatch-v0.14.3-windows-x86_64-setup.exe).

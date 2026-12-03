@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NeuroPet — ADHD Focus & Calm Companion</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Minimal Top Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <span id="live-dot" class="live-dot"></span>
+          <h1>NeuroPet</h1>
+          <span id="privacy-chip" class="privacy-chip">100% Local · On-Device</span>
+        </div>
+
+        <div class="topbar-actions">
+          <select id="engine-select" class="engine-select" title="Choose privacy & tracking mode">
+            <option value="hybrid">Full: Camera + Activity</option>
+            <option value="privacy">Privacy: No Camera (Activity Only)</option>
+            <option value="mediapipe">Browser Only: MediaPipe</option>
+          </select>
+          <button id="btn-start-cam" class="btn btn-primary">Start Session</button>
+          <button id="btn-calibrate" class="btn btn-secondary" disabled>Calibrate Edges (5s)</button>
+          <button id="btn-compact" class="btn btn-ghost">Pet Only</button>
+        </div>
+      </header>
+
+      <!-- Clean Two-Column Layout -->
+      <main class="main-grid">
+        <!-- LEFT: Hero Pet + Clear Live Status + Guided Interventions -->
+        <section class="card pet-card">
+          <div id="status-banner" class="status-banner banner-idle">
+            <div class="banner-left">
+              <span id="banner-dot" class="banner-dot"></span>
+              <strong id="banner-text">READY TO START</strong>
+            </div>
+            <span id="banner-sub" class="banner-sub">XP: <strong id="xp-value">0</strong></span>
+          </div>
+
+          <div class="pet-stage">
+            <div id="breathing-stage" class="breathing-stage hidden">
+              <div class="breathing-outer-guide"></div>
+              <div id="breathing-orb" class="breathing-orb">
+                <span id="breathing-phase" class="breathing-phase">Inhale</span>
+                <span id="breathing-countdown" class="breathing-countdown">4s</span>
+              </div>
+              <span id="breathing-cycle" class="breathing-cycle">Breath 1 of 3</span>
+            </div>
+
+            <div id="pet-container" class="pet-container state-idle"></div>
+          </div>
+
+          <p id="pet-message" class="pet-message">
+            Choose <strong>Full (Camera + Activity)</strong> or <strong>No-Camera Privacy Mode</strong> and click <strong>Start Session</strong>.
+          </p>
+
+          <div id="task-card" class="task-card hidden">
+            <div class="task-head">
+              <strong id="task-title">Active Movement Reset</strong>
+              <span id="task-pct" class="task-pct"></span>
+            </div>
+            <p id="task-desc" class="task-desc"></p>
+            <div id="progress-track" class="progress-track hidden">
+              <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="task-actions" class="task-actions"></div>
+          </div>
+
+          <div class="quick-actions">
+            <button id="btn-active-break" class="btn btn-sm btn-accent">Active Break</button>
+            <button id="btn-breathing" class="btn btn-sm btn-secondary">Breathing</button>
+            <button id="btn-snooze" class="btn btn-sm btn-ghost">Taking Notes (60s)</button>
+          </div>
+        </section>
+
+        <!-- RIGHT: Live Monitor (Camera + Global Activity Tracker) -->
+        <section class="card monitor-card">
+          <div class="monitor-head">
+            <span id="calibration-pill" class="chip">Default Bounds</span>
+            <div id="camera-toggles" style="display: flex; gap: 12px; align-items: center;">
+              <label class="toggle-inline" title="Rely on 3D Head Pose instead of iris (Browser MediaPipe mode)">
+                <input type="checkbox" id="toggle-glasses" />
+                <span>Glasses Mode</span>
+              </label>
+              <label class="toggle-inline">
+                <input type="checkbox" id="toggle-mesh" checked />
+                <span>Overlay</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Webcam Stage OR No-Camera Privacy Shield -->
+          <div class="video-stage">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="overlay-canvas"></canvas>
+            <img id="hybrid-feed" class="hybrid-feed hidden" alt="Hybrid L2CS Gaze live stream" />
+            <div id="privacy-shield" class="privacy-shield hidden">
+              <div class="shield-icon">🔒</div>
+              <strong>Camera Completely Off (Privacy Mode)</strong>
+              <span>Tracking only Active App, Alt-Tab bursts, and Cursor/Keyboard activity locally.</span>
+            </div>
+            <div id="video-placeholder" class="video-placeholder">
+              <p>Session Preview</p>
+              <span>Processed 100% locally — camera is optional and never uploaded.</span>
+            </div>
+          </div>
+
+          <!-- Global Windows Activity Strip (Active in BOTH Full & No-Camera Modes!) -->
+          <div id="activity-strip" class="activity-strip">
+            <div class="activity-main">
+              <span class="stat-label">Active App</span>
+              <div class="app-row">
+                <strong id="act-window" class="app-name">—</strong>
+                <span id="act-category" class="chip">Idle</span>
+              </div>
+            </div>
+            <div class="activity-mini">
+              <span class="stat-label">Alt-Tabs (30s)</span>
+              <strong id="act-alttabs">0</strong>
+            </div>
+            <div class="activity-mini">
+              <span class="stat-label">Global Idle</span>
+              <strong id="act-idle">0s</strong>
+            </div>
+          </div>
+
+          <!-- ActivityWatch cross-check (native backend modes only; hidden unless enabled & reachable) -->
+          <div id="aw-readout" class="aw-readout hidden">
+            <span class="stat-label">ActivityWatch</span>
+            <div class="app-row">
+              <strong id="aw-app" class="app-name">—</strong>
+              <span id="aw-status" class="chip">—</span>
+            </div>
+          </div>
+
+          <!-- 3 Clean Key Indicators -->
+          <div class="clean-stats">
+            <div class="stat">
+              <span class="stat-label">Attention</span>
+              <strong id="stat-attention" class="stat-val">—</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Away / Distract</span>
+              <strong id="stat-away" class="stat-val">0.0s</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Restlessness</span>
+              <strong id="stat-restless" class="stat-val">0 / 100</strong>
+            </div>
+          </div>
+
+          <!-- Live Visualizers: Gaze Box + Restlessness Sparkline -->
+          <div class="viz-row">
+            <div id="gaze-map-block" class="gaze-map-block">
+              <span class="viz-label">Gaze Box</span>
+              <canvas id="gaze-map-canvas" width="110" height="68"></canvas>
+            </div>
+            <div class="spark-block">
+              <div class="spark-head">
+                <span id="spark-title">Motor + Digital Activity (30s)</span>
+                <span id="restless-label" class="spark-status">Calm</span>
+              </div>
+              <canvas id="sparkline-canvas" width="320" height="68"></canvas>
+            </div>
+          </div>
+
+          <!-- Collapsible Tuning Controls -->
+          <details class="settings-drawer">
+            <summary>Sensitivity & Debug Telemetry</summary>
+            <div class="settings-body">
+              <label class="slider-item">
+                <span>Distraction Grace: <strong id="val-away-thresh">4.0s</strong></span>
+                <input type="range" id="slider-away" min="2" max="10" step="0.5" value="4" />
+              </label>
+              <label class="slider-item">
+                <span>Restlessness Trigger: <strong id="val-hyper-thresh">65</strong></span>
+                <input type="range" id="slider-hyper" min="35" max="90" step="5" value="65" />
+              </label>
+              <div class="debug-line">
+                <span>Angle: <strong id="metric-pose">0° / 0°</strong></span>
+                <span>Box: <strong id="metric-gaze">0.50, 0.50</strong></span>
+                <span>Input: <strong id="metric-input">Idle</strong></span>
+              </div>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
+
+    <!-- 5-Point Monitor-Edge Calibration Overlay -->
+    <div id="calibration-overlay" class="calibration-overlay hidden">
+      <div class="calibration-card">
+        <h2>5-Point Monitor-Edge Calibration</h2>
+        <p id="calibration-instruction">Look naturally at the glowing dot.</p>
+        <button id="btn-cancel-cal" class="btn btn-ghost btn-sm">Cancel</button>
+      </div>
+      <div id="cal-dot" class="cal-dot">
+        <div class="cal-dot-inner"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
