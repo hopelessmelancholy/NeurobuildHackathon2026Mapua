@@ -650,7 +650,7 @@ function tickFrame(now) {
           source: "mediapipe",
           cameraEnabled: true,
           activity: {
-            activeWindow: document.hidden ? "Another Window / Tab" : "NeuroPet (Browser)",
+            activeWindow: document.hidden ? "Another Window / Tab" : "Pawmigo (Browser)",
             appCategory: "neutral",
             altTabs30s: state.browserTabSwitches.length,
             globalIdleSeconds: Math.min(999, Math.max(0, idleSec)),
