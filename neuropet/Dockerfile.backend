@@ -1,0 +1,24 @@
+# Python 3.12 Backend: RetinaFace + MobileOne-S0 Gaze ONNX + Activity Tracker
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# OpenCV runtime shared libraries
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.txt ./backend/requirements.txt
+RUN pip install --no-cache-dir -r backend/requirements.txt
+
+COPY backend ./backend
+
+# Pre-cache RetinaFace + MobileOne-S0 ONNX weights into the image so runtime is offline-ready
+RUN python -c "from uniface.detection import RetinaFace; from uniface.gaze import MobileGaze; from uniface.constants import GazeWeights; RetinaFace(); MobileGaze(model_name=GazeWeights.MOBILEONE_S0)"
+
+EXPOSE 8000
+CMD ["uvicorn", "backend.server:app", "--host", "0.0.0.0", "--port", "8000"]
