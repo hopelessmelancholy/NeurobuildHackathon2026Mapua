@@ -9,7 +9,7 @@
 | Standalone Rust ActivityWatch client and smoke-test CLI | [`src/`](src/) and [`tests/`](tests/) | [ActivityWatch setup](#windows-demo-activitywatch-setup) |
 | Hackathon presentation | [`presentation.html`](presentation.html) | Open in a browser |
 
-NeuroPet’s Windows activity mode uses its Python backend, not ActivityWatch. The Rust client is a separate integration check and is not wired into the NeuroPet UI.
+NeuroPet’s Python backend handles native Windows activity tracking. It can also [display ActivityWatch’s last recorded app and idle status](neuropet/README.md#optional-show-activitywatch-status-in-neuropet) when enabled. The Rust client remains a separate smoke-test tool.
 
 ## Windows demo: ActivityWatch setup
 

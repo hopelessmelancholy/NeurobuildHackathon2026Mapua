@@ -14,7 +14,7 @@ services:
       context: .
       dockerfile: Dockerfile.backend
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     # On Linux hosts, uncomment the next two lines to pass the webcam into the container:
     # devices:
     #   - "/dev/video0:/dev/video0"

@@ -55,6 +55,11 @@ const actCategory = document.getElementById("act-category");
 const actAltTabs = document.getElementById("act-alttabs");
 const actIdle = document.getElementById("act-idle");
 
+// ActivityWatch cross-check readout
+const awReadout = document.getElementById("aw-readout");
+const awApp = document.getElementById("aw-app");
+const awStatus = document.getElementById("aw-status");
+
 // Monitor Readouts
 const calibrationPill = document.getElementById("calibration-pill");
 const statAttention = document.getElementById("stat-attention");
@@ -104,6 +109,10 @@ const state = {
   rafId: null,
   bgTimerId: null,
   browserTabSwitches: [],
+  awTimerId: null,
+  awInFlight: false,
+  awRequestId: 0,
+  awAbortController: null,
 };
 
 // Local browser input fallback (used in MediaPipe Browser-Only mode)
@@ -324,6 +333,94 @@ function cancelCalibration() {
   calOverlay.classList.add("hidden");
 }
 
+// --- ActivityWatch cross-check (native backend modes only; read-only, all local) ---
+const AW_BASE = "http://127.0.0.1:8000";
+const AW_POLL_MS = 5000;
+const AW_FETCH_TIMEOUT_MS = 4000;
+
+function hideActivityWatch() {
+  awReadout.classList.add("hidden");
+  awApp.textContent = "—";
+  awStatus.textContent = "—";
+  awStatus.className = "chip";
+}
+
+function startActivityWatchPoll() {
+  stopActivityWatchPoll();
+  pollActivityWatch();
+  state.awTimerId = setInterval(pollActivityWatch, AW_POLL_MS);
+}
+
+function stopActivityWatchPoll() {
+  if (state.awTimerId !== null) {
+    clearInterval(state.awTimerId);
+    state.awTimerId = null;
+  }
+  // Invalidate any in-flight response so a late result can't paint stale UI,
+  // and hard-abort the request itself so old/new fetches never overlap.
+  state.awRequestId += 1;
+  if (state.awAbortController) {
+    state.awAbortController.abort();
+    state.awAbortController = null;
+  }
+  state.awInFlight = false;
+  hideActivityWatch();
+}
+
+async function pollActivityWatch() {
+  if (!state.running || (state.engineMode !== "hybrid" && state.engineMode !== "privacy")) return;
+  if (state.awInFlight) return; // never overlap fetches
+  state.awInFlight = true;
+  const requestId = ++state.awRequestId;
+
+  const controller = new AbortController();
+  state.awAbortController = controller;
+  const timeout = setTimeout(() => controller.abort(), AW_FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${AW_BASE}/activitywatch`, { signal: controller.signal });
+    if (requestId !== state.awRequestId) return; // stale result, a newer poll took over
+    if (!res.ok) {
+      hideActivityWatch(); // route missing / error: clear any prior okay result
+      return;
+    }
+    const data = await res.json();
+    if (requestId !== state.awRequestId) return;
+
+    if (data.state === "ok" && typeof data.app === "string") {
+      const afk = data.afk;
+      awReadout.classList.remove("hidden");
+      awApp.textContent = data.app; // textContent only — never innerHTML with backend data
+      if (afk === "afk" || afk === "not-afk") {
+        const away = afk === "afk";
+        awStatus.textContent = away ? "Last recorded: Away" : "Last recorded: Active";
+        awStatus.className = away ? "chip warn" : "chip ok";
+      } else {
+        // afk outside allowlist: never render as Active — neutral chip instead
+        awStatus.textContent = "Last recorded: —";
+        awStatus.className = "chip";
+      }
+    } else if (data.state === "unavailable") {
+      // Neutral, non-intrusive: watcher reachable but no app data right now
+      awReadout.classList.remove("hidden");
+      awApp.textContent = "—";
+      awStatus.textContent = "No Data";
+      awStatus.className = "chip";
+    } else {
+      // "disabled" or unrecognized state: hide and clear any prior okay result
+      hideActivityWatch();
+    }
+  } catch {
+    // Offline / aborted by timeout / non-JSON: hide & clear prior result (only if still the current request)
+    if (requestId === state.awRequestId) hideActivityWatch();
+  } finally {
+    clearTimeout(timeout);
+    if (requestId === state.awRequestId) {
+      state.awInFlight = false;
+      if (state.awAbortController === controller) state.awAbortController = null;
+    }
+  }
+}
+
 // Session Start / Stop (Supports Full Camera+Activity, Privacy No-Camera, and Browser MediaPipe)
 async function toggleSession() {
   if (state.running) {
@@ -392,6 +489,7 @@ async function toggleSession() {
       liveDot.classList.add("active");
       btnStartCam.textContent = "Stop Session";
       btnStartCam.disabled = false;
+      startActivityWatchPoll();
 
       ws.onmessage = (evt) => {
         if (!state.running) return;
@@ -495,6 +593,7 @@ async function toggleSession() {
 function stopSession() {
   state.running = false;
   stopTrackingLoop();
+  stopActivityWatchPoll();
   if (state.ws) {
     try { state.ws.close(); } catch {}
     state.ws = null;

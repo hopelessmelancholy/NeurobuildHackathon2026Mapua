@@ -562,6 +562,29 @@ body {
   background: rgba(248, 113, 113, 0.12);
 }
 
+/* ActivityWatch cross-check readout (compact, secondary to the main activity strip) */
+.aw-readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 12px;
+}
+
+.aw-readout .stat-label {
+  flex: 0 0 auto;
+}
+
+.aw-readout .app-row {
+  flex: 1 1 auto;
+}
+
+.aw-readout .chip {
+  flex: 0 0 auto;
+}
+
 .video-placeholder {
   position: absolute;
   inset: 0;

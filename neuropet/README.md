@@ -38,6 +38,18 @@ Open `http://localhost:5173` and choose between:
 - **`Privacy: No Camera (Activity Only)`** (Webcam 100% off; Active App + Alt-Tab + Digital Restlessness)
 - **`Browser Only: MediaPipe`** (100% browser-local fallback, no Python required)
 
+### Optional: show ActivityWatch status in NeuroPet
+
+Start ActivityWatch on the same Windows PC using the [repo setup guide](../README.md#windows-demo-activitywatch-setup). Before starting the Python backend command above, run this in **Terminal 2**:
+
+```powershell
+$env:NEUROPET_ACTIVITYWATCH = '1'
+```
+
+Open `http://localhost:5173`, select **Privacy: No Camera (Activity Only)**, and start a session. The ActivityWatch panel shows the latest recorded app and idle status, not window titles. Switch apps, wait for ActivityWatch to register the change, then return to NeuroPet to check the readout. This is a separate status display; the native Windows tracker still supplies Alt-Tab and cursor signals.
+
+The display is off by default and is intended for the native loopback setup above, not Docker. To turn it off, remove the variable (`Remove-Item Env:NEUROPET_ACTIVITYWATCH`) and restart the backend.
+
 ## Automated Tests
 ```powershell
 node test/gaze.test.mjs

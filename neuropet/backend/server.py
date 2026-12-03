@@ -20,21 +20,22 @@ from typing import Optional
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from uniface.constants import GazeWeights
 from uniface.detection import RetinaFace
 from uniface.gaze import MobileGaze
 
+from backend import activitywatch, security
 from backend.activity import ActivityTracker
 
 app = FastAPI(title="NeuroPet Privacy-First Hybrid Engine")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=sorted(security.ALLOWED_ORIGINS),
+    allow_methods=["GET"],
+    allow_headers=[],
 )
 
 
@@ -294,8 +295,41 @@ def health():
     return {"status": "ok", "cameraActive": engine.running}
 
 
+@app.get("/activitywatch")
+def activitywatch_status(request: Request):
+    """Read-only ActivityWatch cross-check; opt-in, loopback, no-store."""
+    if not activitywatch.enabled():
+        return JSONResponse(
+            {"state": "disabled"}, headers=security.NO_STORE_HEADERS
+        )
+
+    client = request.client.host if request.client else None
+    if not security.activitywatch_access_allowed(
+        request.headers.get("host"), request.headers.get("origin"), client
+    ):
+        return JSONResponse(
+            {"state": "unavailable"},
+            status_code=403,
+            headers=security.NO_STORE_HEADERS,
+        )
+
+    return JSONResponse(activitywatch.snapshot(), headers=security.NO_STORE_HEADERS)
+
+
 @app.get("/video")
-async def video_feed():
+async def video_feed(request: Request):
+    if not security.preview_access_allowed(
+        request.headers.get("host"),
+        request.headers.get("origin"),
+        request.headers.get("referer"),
+        request.headers.get("sec-fetch-site"),
+    ):
+        return JSONResponse(
+            {"detail": "Forbidden"},
+            status_code=403,
+            headers=security.NO_STORE_HEADERS,
+        )
+
     async def frame_generator():
         while engine.running:
             with engine.lock:
@@ -310,11 +344,19 @@ async def video_feed():
     return StreamingResponse(
         frame_generator(),
         media_type="multipart/x-mixed-replace; boundary=frame",
+        headers=security.NO_STORE_HEADERS,
     )
 
 
 @app.websocket("/ws")
-async def ws_endpoint(ws: WebSocket, camera: bool = Query(default=True)):
+async def ws_endpoint(ws: WebSocket, camera: bool = Query(default=False)):
+    # Reject cross-origin/rebinding handshakes before the camera can start.
+    if not security.websocket_access_allowed(
+        ws.headers.get("host"), ws.headers.get("origin")
+    ):
+        await ws.close(code=1008)
+        return
+
     await ws.accept()
     if camera:
         engine.acquire_camera()

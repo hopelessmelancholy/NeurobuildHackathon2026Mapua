@@ -225,7 +225,6 @@ class ActivityTracker:
 
         return {
             "activeWindow": self.short_app_label(title),
-            "fullWindowTitle": title,
             "appCategory": category,  # "work" | "distraction" | "neutral"
             "altTabs30s": alt_tabs_30s,
             "globalIdleSeconds": idle_secs,
