@@ -1,15 +1,30 @@
-# NeurobuildHackathon2026Mapua
+# Pawmigo
+
+<img src="docs/assets/pawmigo-logo.png" alt="Pawmigo logo" width="180">
+
+Pawmigo is a student focus companion designed to help students go from planning a study session to finishing it. The planned Tauri desktop app combines AI-assisted task planning, timely distraction nudges, and a virtual pet that grows as students build study habits.
+
+**Current demo:** a web UI with a Python backend for native Windows tracking and a standalone Rust ActivityWatch smoke-test tool. The Tauri app and the features below are product goals, not shipped capabilities.
+
+## Product vision (planned)
+
+- **Readability for neurodivergent students:** use Lexend typography in the planned desktop UI to support visual tracking and reduce reading load. These are design goals, not measured accessibility outcomes.
+- **AI-powered task structuring:** students enter broad assignments, and a planned AI agent helps break them into prioritized subtasks with time estimates, reducing decision fatigue and the friction of getting started.
+- **Dual-layer focus monitoring:** during timed study blocks, the planned app checks ActivityWatch active windows against a customizable blocklist of distracting sites and apps, with optional webcam gaze estimation to detect visual drift.
+- **Real-time gaze intervention:** when a user opens a blocked site or appears to lose visual focus, the intended virtual pet appears near the estimated point of gaze to deliver an immediate, low-friction nudge back to work. Gaze location is approximate, not exact eye position.
+- **Privacy-first local architecture:** Tauri with a Rust backend is the target for low system overhead. Gaze computations are intended to run locally, with no video recording, storage, or cloud transmission as design goals. These are goals for the planned product, not audited guarantees for the current prototype.
+- **Gamified habit loop:** completing focus sessions is meant to advance the virtual pet and earn customization rewards, turning daily study sessions into a longer-term habit.
 
 ## Project layout
 
 | Part | Location | Start here |
 | --- | --- | --- |
-| NeuroPet web UI, virtual pet, and browser gaze tracking | [`neuropet/src/`](neuropet/src/) | [NeuroPet setup](neuropet/README.md) |
-| NeuroPet Python API and native Windows activity tracking | [`neuropet/backend/`](neuropet/backend/) | [Windows backend setup](neuropet/README.md#native-windows-quick-start-full-camera--active-app--alt-tab-tracking) |
+| Pawmigo web UI, virtual pet, and browser gaze prototype | [`neuropet/src/`](neuropet/src/) | [Prototype setup](neuropet/README.md) |
+| Python API and native Windows activity tracking | [`neuropet/backend/`](neuropet/backend/) | [Windows backend setup](neuropet/README.md#native-windows-quick-start-full-camera--active-app--alt-tab-tracking) |
 | Standalone Rust ActivityWatch client and smoke-test CLI | [`src/`](src/) and [`tests/`](tests/) | [ActivityWatch setup](#windows-demo-activitywatch-setup) |
 | Hackathon presentation | [`presentation.html`](presentation.html) | Open in a browser |
 
-NeuroPet’s Python backend handles native Windows activity tracking. It can also [display ActivityWatch’s last recorded app and idle status](neuropet/README.md#optional-show-activitywatch-status-in-neuropet) when enabled. The Rust client remains a separate smoke-test tool.
+The prototype's Python backend handles native Windows activity tracking. It can also [display ActivityWatch's last recorded app and idle status](neuropet/README.md#optional-show-activitywatch-status-in-pawmigo) when enabled. The Rust client remains a separate smoke-test tool.
 
 ## Windows demo: ActivityWatch setup
 
