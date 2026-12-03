@@ -1,0 +1,20 @@
+[package]
+name = "neurobuild-activitywatch"
+version = "0.1.0"
+edition = "2021"
+description = "Read-only ActivityWatch snapshot client for the Neurobuild hackathon app"
+
+[lib]
+name = "neurobuild_activitywatch"
+path = "src/lib.rs"
+
+[[bin]]
+name = "neurobuild-activitywatch"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+ureq = { version = "2", default-features = false }
+
+[dev-dependencies]
+tiny_http = "0.12"
