@@ -6,6 +6,16 @@ Pawmigo is a student focus companion designed to help students go from planning 
 
 **Current demo:** a web UI with a Python backend for native Windows tracking and a standalone Rust ActivityWatch smoke-test tool. The Tauri app and the features below are product goals, not shipped capabilities.
 
+## Made by NeuroBuild Group 4
+
+- Nethanel Venedict C. Galicia
+- Loragene Mallillin
+- Charlene H. Balba
+- Jom Lui Bautista Mendoza
+- Jean Angelo G. Enriquez
+
+Faculty lead: Nicholas Dale D. Talubo
+
 ## Product vision (planned)
 
 - **Readability for neurodivergent students:** use Lexend typography in the planned desktop UI to support visual tracking and reduce reading load. These are design goals, not measured accessibility outcomes.
