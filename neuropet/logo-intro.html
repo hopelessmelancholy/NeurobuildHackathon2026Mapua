@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pawmigo — Logo Animation</title>
+    <style>
+      :root {
+        --bg: #fffdf9;
+        --ink: #4A3327;
+        --muted: #7c675a;
+        --surface: #f7f1e8;
+        --border: rgba(74, 51, 39, 0.16);
+      }
+
+      body.dark {
+        --bg: #0f131c;
+        --ink: #f8fafc;
+        --muted: #94a3b8;
+        --surface: #181e2c;
+        --border: rgba(148, 163, 184, 0.22);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.25s ease, color 0.25s ease;
+        overflow: hidden;
+      }
+
+      .utility-bar {
+        position: fixed;
+        top: 18px;
+        right: 22px;
+        display: flex;
+        gap: 8px;
+        z-index: 20;
+      }
+
+      .util-btn {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.12s ease, opacity 0.15s ease;
+      }
+
+      .util-btn:hover { transform: translateY(-1px); opacity: 0.85; }
+
+      .util-btn.primary {
+        background: #4A3327;
+        color: #fffdf9;
+        border-color: #4A3327;
+      }
+
+      .mark-stage {
+        width: 300px;
+        height: 280px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      svg#cat-scene {
+        width: 280px;
+        height: 260px;
+        overflow: visible;
+      }
+
+      /* Smooth 5.2s Logo-Only Storyboard:
+         0%–22%  : Cat peeks smoothly out from behind book (body extended to x=235 so it NEVER cuts off!)
+         24%–46% : Stray mouse cursor wanders in top-left; glossy pupils lock onto it
+         48%–64% : Natural shoulder-pivoted tabby arm & cream paw swings in a clean arc, bats cursor away!
+         66%–80% : Arm tucks smoothly back behind book; eyes return calmly to YOU
+         80%–100%: Cozy slow blink -> settles into live interactive eye-follow
+      */
+      .playing .cat-peek-slide {
+        animation: peekOut 5.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .playing .pupils {
+        animation: eyeTrack 5.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      .playing .blink-lids {
+        animation: calmBlink 5.2s ease-in-out forwards;
+      }
+
+      .playing .stray-cursor {
+        transform-origin: 42px 86px;
+        animation: cursorMove 5.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .playing .swat-arm {
+        /* Pivoted naturally from shoulder hidden behind the book at (200, 198)! */
+        transform-origin: 200px 198px;
+        animation: armSwatArc 5.2s cubic-bezier(0.32, 1.28, 0.56, 1) forwards;
+      }
+
+      .playing .bap-lines {
+        transform-origin: 44px 86px;
+        animation: bapBurst 5.2s ease-out forwards;
+      }
+
+      @keyframes peekOut {
+        0%       { transform: translateX(96px); }
+        18%      { transform: translateX(0px); }
+        46%      { transform: translateX(-6px); }
+        54%      { transform: translateX(-11px); }
+        70%,100% { transform: translateX(0px); }
+      }
+
+      @keyframes eyeTrack {
+        0%, 16%  { transform: translate(3px, 4px); }
+        23%      { transform: translate(1px, 3px); }
+        33%      { transform: translate(-6px, -3.5px); }
+        48%      { transform: translate(-6.5px, -3px); }
+        57%      { transform: translate(-8px, -4px); }
+        68%      { transform: translate(-2px, -1px); }
+        78%,100% { transform: translate(0px, 0px); }
+      }
+
+      @keyframes calmBlink {
+        0%, 80%  { opacity: 0; }
+        84%      { opacity: 1; }
+        88%      { opacity: 0; }
+        100%     { opacity: 0; }
+      }
+
+      @keyframes cursorMove {
+        0%, 21%  { opacity: 0; transform: translate(-72px, -30px) rotate(-10deg) scale(0.9); }
+        34%      { opacity: 1; transform: translate(6px, 4px) rotate(-4deg) scale(1); }
+        42%      { opacity: 1; transform: translate(1px, 11px) rotate(4deg) scale(1); }
+        49%      { opacity: 1; transform: translate(8px, 6px) rotate(0deg) scale(1); }
+        /* Playfully swatted away! */
+        57%      { opacity: 1; transform: translate(-76px, -34px) rotate(-95deg) scale(0.92); }
+        67%,100% { opacity: 0; transform: translate(-145px, -64px) rotate(-185deg) scale(0.55); }
+      }
+
+      @keyframes armSwatArc {
+        /* Starts tucked behind the book, reaches forward & swings naturally in one smooth cat bat! */
+        0%, 42%  { opacity: 0; transform: rotate(-52deg) translate(28px, 24px); }
+        47%      { opacity: 1; transform: rotate(-18deg) translate(4px, 4px); }
+        52%      { opacity: 1; transform: rotate(22deg) translate(-8px, -4px); }
+        56%      { opacity: 1; transform: rotate(34deg) translate(-12px, -8px); }
+        64%      { opacity: 1; transform: rotate(-22deg) translate(12px, 10px); }
+        70%,100% { opacity: 0; transform: rotate(-52deg) translate(28px, 24px); }
+      }
+
+      @keyframes bapBurst {
+        0%, 50%  { opacity: 0; transform: scale(0.35); }
+        54%      { opacity: 1; transform: scale(1.12); }
+        61%,100% { opacity: 0; transform: scale(1.4); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="utility-bar">
+      <button id="btn-theme" class="util-btn">Dark Mode</button>
+      <button id="btn-replay" class="util-btn">Replay</button>
+      <a href="/intro.html" class="util-btn">Logo + Name →</a>
+      <a href="/minimal-cat-logo.svg" download="pawmigo-logo.svg" class="util-btn">Logo SVG</a>
+      <button id="btn-png" class="util-btn primary">Logo PNG</button>
+    </div>
+
+    <div id="mark-stage" class="mark-stage playing">
+      <svg id="cat-scene" viewBox="0 0 260 240" aria-label="Animated Orange Tabby Cat Logo">
+        <defs>
+          <!-- Clips cleanly right along the book's left edge (x=200) -->
+          <clipPath id="bookEdgeClip">
+            <rect x="-120" y="-30" width="320" height="300" />
+          </clipPath>
+          <clipPath id="catBodyClip">
+            <path d="
+              M 236 74
+              L 200 79
+              C 194 69, 192 56, 187 43
+              C 182 28, 174 17, 167 18
+              C 159 19, 150 34, 144 50
+              C 140 61, 136 70, 131 73
+              L 122 73 L 124 76 L 114 76 L 116 79 L 106 81 L 108 83
+              C 101 85, 95 88, 91 91
+              C 76 85, 53 79, 43 81
+              C 38 82, 39 91, 44 103
+              C 50 116, 60 132, 71 145
+              C 74 152, 75 161, 76 169
+              L 79 166 L 77 175 L 81 173 L 79 181 L 84 179 L 83 186 L 88 184
+              C 97 195, 118 200, 142 199
+              C 162 211, 181 219, 200 222
+              L 236 226 Z" />
+          </clipPath>
+          <clipPath id="leftEyeClip">
+            <ellipse cx="105" cy="146" rx="16" ry="15" transform="rotate(-14 105 146)" />
+          </clipPath>
+          <clipPath id="rightEyeClip">
+            <ellipse cx="166" cy="119" rx="16.5" ry="15.5" transform="rotate(-14 166 119)" />
+          </clipPath>
+        </defs>
+
+        <!-- Peeking Cat + Natural Shoulder-Pivoted Paw (seamlessly anchored behind book edge!) -->
+        <g clip-path="url(#bookEdgeClip)">
+          <g class="cat-peek-slide">
+            <!-- Ginger Cat Silhouette (extends to x=236 behind book so leaning left NEVER cuts off!) -->
+            <path fill="#ECA05B" stroke="#4A3327" stroke-width="4.5" stroke-linejoin="round" d="
+              M 236 74
+              L 200 79
+              C 194 69, 192 56, 187 43
+              C 182 28, 174 17, 167 18
+              C 159 19, 150 34, 144 50
+              C 140 61, 136 70, 131 73
+              L 122 73 L 124 76 L 114 76 L 116 79 L 106 81 L 108 83
+              C 101 85, 95 88, 91 91
+              C 76 85, 53 79, 43 81
+              C 38 82, 39 91, 44 103
+              C 50 116, 60 132, 71 145
+              C 74 152, 75 161, 76 169
+              L 79 166 L 77 175 L 81 173 L 79 181 L 84 179 L 83 186 L 88 184
+              C 97 195, 118 200, 142 199
+              C 162 211, 181 219, 200 222
+              L 236 226 Z" />
+
+            <!-- Tabby Markings, Cream Muzzle, Inner Ears & Collar -->
+            <g clip-path="url(#catBodyClip)">
+              <ellipse cx="144" cy="176" rx="54" ry="34" transform="rotate(-14 144 176)" fill="#FDE8BE" />
+              <path d="M 154 64 C 158 49, 164 36, 169 34 C 174 34, 179 47, 182 62 Z" fill="#F2A794" opacity="0.82" />
+              <path d="M 85 104 C 72 98, 59 93, 54 94 C 52 96, 60 110, 72 124 Z" fill="#F2A794" opacity="0.82" />
+              <path d="M 118 76 Q 124 92 126 101" stroke="#CF7535" stroke-width="6.5" stroke-linecap="round" fill="none" />
+              <path d="M 105 83 Q 112 96 115 104" stroke="#CF7535" stroke-width="5.5" stroke-linecap="round" fill="none" />
+              <path d="M 131 75 Q 135 88 137 96" stroke="#CF7535" stroke-width="5.5" stroke-linecap="round" fill="none" />
+              <!-- Anatomically Wrapped Sage Collar Around the Neck -->
+              <path d="M 148 205 Q 182 197 220 170" stroke="#4A3327" stroke-width="13" stroke-linecap="butt" fill="none" />
+              <path d="M 148 205 Q 182 197 220 170" stroke="#8DB59D" stroke-width="7.5" stroke-linecap="butt" fill="none" />
+            </g>
+
+            <!-- Full Unclipped Golden Bell Hanging at Throat -->
+            <g>
+              <circle cx="167" cy="204" r="6.8" fill="#F5D265" stroke="#4A3327" stroke-width="2.4" />
+              <line x1="163" y1="205" x2="171" y2="203" stroke="#4A3327" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="167.5" cy="206.2" r="1.4" fill="#4A3327" />
+            </g>
+
+            <!-- Rosy Cheeks -->
+            <ellipse cx="94" cy="168" rx="8.5" ry="4.8" transform="rotate(-14 94 168)" fill="#F2A794" opacity="0.75" />
+            <ellipse cx="183" cy="143" rx="8.5" ry="4.8" transform="rotate(-14 183 143)" fill="#F2A794" opacity="0.75" />
+
+            <!-- White Eye Sockets -->
+            <ellipse cx="105" cy="146" rx="16" ry="15" transform="rotate(-14 105 146)" fill="#ffffff" stroke="#4A3327" stroke-width="2.4" />
+            <ellipse cx="166" cy="119" rx="16.5" ry="15.5" transform="rotate(-14 166 119)" fill="#ffffff" stroke="#4A3327" stroke-width="2.4" />
+
+            <!-- Glossy Warm-Brown Pupils -->
+            <g clip-path="url(#leftEyeClip)">
+              <g id="pupil-left" class="pupils">
+                <circle cx="108.5" cy="142.5" r="12.2" fill="#4A3327" />
+                <circle cx="102.5" cy="139.5" r="3.4" fill="#ffffff" />
+              </g>
+            </g>
+            <g clip-path="url(#rightEyeClip)">
+              <g id="pupil-right" class="pupils">
+                <circle cx="164" cy="116" r="12.2" fill="#4A3327" />
+                <circle cx="158.5" cy="114.5" r="3.4" fill="#ffffff" />
+              </g>
+            </g>
+
+            <!-- Cozy Slow Blink -->
+            <g class="blink-lids" opacity="0">
+              <ellipse cx="105" cy="146" rx="17" ry="16" transform="rotate(-14 105 146)" fill="#ECA05B" />
+              <ellipse cx="166" cy="119" rx="17.5" ry="16.5" transform="rotate(-14 166 119)" fill="#ECA05B" />
+              <path d="M 92 151 Q 105 140 118 145" stroke="#4A3327" stroke-width="3.2" stroke-linecap="round" fill="none" />
+              <path d="M 152 123 Q 165 112 179 117" stroke="#4A3327" stroke-width="3.2" stroke-linecap="round" fill="none" />
+            </g>
+
+            <!-- Cute Nose, Smile & Whiskers -->
+            <path fill="#4A3327" d="M 134 150 Q 140 146 146 147 Q 143 153 141 154 Q 137 154 134 150 Z" />
+            <path stroke="#4A3327" stroke-width="2.8" stroke-linecap="round" fill="none"
+                  d="M 131 159 Q 137 163 141 155 Q 147 160 152 153" />
+            <path stroke="#4A3327" stroke-width="2.6" stroke-linecap="round" fill="none"
+                  d="M 96 175 Q 81 186 69 200 M 102 182 Q 89 193 79 205 M 183 148 Q 194 145 205 144 M 185 156 Q 195 155 205 156" />
+          </g>
+
+          <!-- Natural Curved Tabby Arm + Cream Mitten Paw (Anchored smoothly at shoulder behind book!) -->
+          <g class="swat-arm" opacity="0">
+            <!-- Curved Ginger Forearm -->
+            <path d="M 218 205 C 170 202, 128 186, 86 148 C 76 139, 68 124, 75 114 C 82 104, 98 106, 108 117 C 138 148, 174 166, 222 176 Z"
+                  fill="#ECA05B" stroke="#4A3327" stroke-width="4.2" stroke-linejoin="round" />
+            <!-- Tabby Arm Stripes -->
+            <path d="M 142 152 Q 134 163 128 172" stroke="#CF7535" stroke-width="5" stroke-linecap="round" fill="none" />
+            <path d="M 162 162 Q 155 174 150 183" stroke="#CF7535" stroke-width="5" stroke-linecap="round" fill="none" />
+            <!-- Cute Cream Paw Mitten + Pink Toe Beans -->
+            <ellipse cx="86" cy="124" rx="19" ry="16" transform="rotate(-38 86 124)" fill="#FDE8BE" stroke="#4A3327" stroke-width="4" />
+            <ellipse cx="86" cy="126" rx="5.5" ry="4.5" transform="rotate(-38 86 126)" fill="#F2A794" />
+            <circle cx="76" cy="121" r="2.6" fill="#F2A794" />
+            <circle cx="83" cy="115" r="2.6" fill="#F2A794" />
+            <circle cx="91" cy="116" r="2.6" fill="#F2A794" />
+          </g>
+        </g>
+
+        <!-- Stray Distraction Cursor -->
+        <g class="stray-cursor">
+          <path d="M 38 72 L 38 104 L 46 96 L 52 108 L 57 105 L 51 93 L 62 92 Z"
+                fill="#ffffff" stroke="#4A3327" stroke-width="3.2" stroke-linejoin="round" />
+        </g>
+
+        <!-- Tiny Playful Comic Impact Lines on Swat -->
+        <g class="bap-lines" opacity="0">
+          <line x1="36" y1="78" x2="25" y2="69" stroke="#CF7535" stroke-width="3" stroke-linecap="round" />
+          <line x1="32" y1="92" x2="19" y2="92" stroke="#CF7535" stroke-width="3" stroke-linecap="round" />
+          <line x1="48" y1="68" x2="48" y2="55" stroke="#CF7535" stroke-width="3" stroke-linecap="round" />
+        </g>
+
+        <!-- Minimalist Sage-Teal Vertical Book -->
+        <g>
+          <rect x="200" y="34" width="40" height="190" rx="6" fill="#8DB59D" stroke="#4A3327" stroke-width="4.5" />
+          <line x1="212" y1="36" x2="212" y2="222" stroke="#4A3327" stroke-width="3" />
+          <path d="M 223 224 L 223 238 L 229 232 L 235 238 L 235 224 Z" fill="#F5D265" stroke="#4A3327" stroke-width="2.4" stroke-linejoin="round" />
+          <line x1="220" y1="74" x2="232" y2="74" stroke="#FDE8BE" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="220" y1="86" x2="229" y2="86" stroke="#FDE8BE" stroke-width="3.2" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+
+    <script>
+      const markStage = document.getElementById("mark-stage");
+      const pupilLeft = document.getElementById("pupil-left");
+      const pupilRight = document.getElementById("pupil-right");
+      const btnReplay = document.getElementById("btn-replay");
+      const btnTheme = document.getElementById("btn-theme");
+
+      let interactive = false;
+      let timer = setTimeout(() => { interactive = true; }, 5300);
+
+      btnReplay.addEventListener("click", () => {
+        interactive = false;
+        clearTimeout(timer);
+        pupilLeft.style.transform = "";
+        pupilRight.style.transform = "";
+        markStage.classList.remove("playing");
+        void markStage.offsetWidth;
+        markStage.classList.add("playing");
+        timer = setTimeout(() => { interactive = true; }, 5300);
+      });
+
+      btnTheme.addEventListener("click", () => {
+        const dark = document.body.classList.toggle("dark");
+        btnTheme.textContent = dark ? "Light Mode" : "Dark Mode";
+      });
+
+      document.getElementById("btn-png").addEventListener("click", async () => {
+        const res = await fetch("/minimal-cat-logo.svg");
+        const svgText = await res.text();
+        const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 1040;
+          canvas.height = 960;
+          canvas.getContext("2d").drawImage(img, 0, 0, 1040, 960);
+          URL.revokeObjectURL(url);
+          const a = document.createElement("a");
+          a.download = "pawmigo-logo.png";
+          a.href = canvas.toDataURL("image/png");
+          a.click();
+        };
+        img.src = url;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!interactive) return;
+        const rect = markStage.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.52;
+        const cy = rect.top + rect.height * 0.55;
+        const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 260));
+        const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 260));
+        [pupilLeft, pupilRight].forEach((p) => {
+          p.style.transition = "transform 0.12s ease-out";
+          p.style.transform = `translate(${(dx * 5).toFixed(1)}px, ${(dy * 4.4).toFixed(1)}px)`;
+        });
+      });
+    </script>
+  </body>
+</html>

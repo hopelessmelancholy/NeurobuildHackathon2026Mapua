@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 240" width="260" height="240" role="img" aria-label="Minimalist Orange Tabby Peeking Cat and Book Logo">
+  <defs>
+    <!-- Clip cat cleanly against the vertical book edge at x=200 -->
+    <clipPath id="peekClip">
+      <rect x="0" y="0" width="200" height="240" />
+    </clipPath>
+    <clipPath id="catBodyClip">
+      <path d="
+        M 228 76
+        L 200 79
+        C 194 69, 192 56, 187 43
+        C 182 28, 174 17, 167 18
+        C 159 19, 150 34, 144 50
+        C 140 61, 136 70, 131 73
+        L 122 73 L 124 76 L 114 76 L 116 79 L 106 81 L 108 83
+        C 101 85, 95 88, 91 91
+        C 76 85, 53 79, 43 81
+        C 38 82, 39 91, 44 103
+        C 50 116, 60 132, 71 145
+        C 74 152, 75 161, 76 169
+        L 79 166 L 77 175 L 81 173 L 79 181 L 84 179 L 83 186 L 88 184
+        C 97 195, 118 200, 142 199
+        C 162 211, 181 219, 200 222
+        L 228 224 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Peeking Orange Tabby Cat (Exact prototype pet colors + iconic peeking silhouette) -->
+  <g clip-path="url(#peekClip)">
+    <!-- Main Ginger Fur Base + Warm Chocolate Outline -->
+    <path fill="#ECA05B" stroke="#4A3327" stroke-width="4.5" stroke-linejoin="round" d="
+      M 228 76
+      L 200 79
+      C 194 69, 192 56, 187 43
+      C 182 28, 174 17, 167 18
+      C 159 19, 150 34, 144 50
+      C 140 61, 136 70, 131 73
+      L 122 73 L 124 76 L 114 76 L 116 79 L 106 81 L 108 83
+      C 101 85, 95 88, 91 91
+      C 76 85, 53 79, 43 81
+      C 38 82, 39 91, 44 103
+      C 50 116, 60 132, 71 145
+      C 74 152, 75 161, 76 169
+      L 79 166 L 77 175 L 81 173 L 79 181 L 84 179 L 83 186 L 88 184
+      C 97 195, 118 200, 142 199
+      C 162 211, 181 219, 200 222
+      L 228 224 Z" />
+
+    <!-- Interior Tabby Markings, Cream Muzzle & Inner Ears clipped cleanly inside body -->
+    <g clip-path="url(#catBodyClip)">
+      <!-- Soft Cream Lower Face / Muzzle (matches prototype cat!) -->
+      <ellipse cx="144" cy="176" rx="54" ry="34" transform="rotate(-14 144 176)" fill="#FDE8BE" />
+      <!-- Inner Pink Ears -->
+      <path d="M 154 64 C 158 49, 164 36, 169 34 C 174 34, 179 47, 182 62 Z" fill="#F2A794" opacity="0.82" />
+      <path d="M 85 104 C 72 98, 59 93, 54 94 C 52 96, 60 110, 72 124 Z" fill="#F2A794" opacity="0.82" />
+      <!-- Darker Ginger Forehead Tabby Stripes -->
+      <path d="M 118 76 Q 124 92 126 101" stroke="#CF7535" stroke-width="6.5" stroke-linecap="round" fill="none" />
+      <path d="M 105 83 Q 112 96 115 104" stroke="#CF7535" stroke-width="5.5" stroke-linecap="round" fill="none" />
+      <path d="M 131 75 Q 135 88 137 96" stroke="#CF7535" stroke-width="5.5" stroke-linecap="round" fill="none" />
+      <!-- Anatomically Wrapped Sage Collar Around the Neck (clipped seamlessly to body!) -->
+      <path d="M 148 205 Q 182 197 212 174" stroke="#4A3327" stroke-width="13" stroke-linecap="butt" fill="none" />
+      <path d="M 148 205 Q 182 197 212 174" stroke="#8DB59D" stroke-width="7.5" stroke-linecap="butt" fill="none" />
+    </g>
+
+    <!-- Full Unclipped Golden Bell Hanging at the Front of the Throat -->
+    <g>
+      <circle cx="167" cy="204" r="6.8" fill="#F5D265" stroke="#4A3327" stroke-width="2.4" />
+      <line x1="163" y1="205" x2="171" y2="203" stroke="#4A3327" stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="167.5" cy="206.2" r="1.4" fill="#4A3327" />
+    </g>
+
+    <!-- Rosy Blush Cheeks -->
+    <ellipse cx="94" cy="168" rx="8.5" ry="4.8" transform="rotate(-14 94 168)" fill="#F2A794" opacity="0.75" />
+    <ellipse cx="183" cy="143" rx="8.5" ry="4.8" transform="rotate(-14 183 143)" fill="#F2A794" opacity="0.75" />
+
+    <!-- Iconic Crescent Eyes (Warm chocolate glossy pupils inside crisp white crescents!) -->
+    <ellipse cx="105" cy="146" rx="16" ry="15" transform="rotate(-14 105 146)" fill="#ffffff" stroke="#4A3327" stroke-width="2.4" />
+    <circle cx="108.5" cy="142.5" r="12.2" fill="#4A3327" />
+    <circle cx="102.5" cy="139.5" r="3.4" fill="#ffffff" />
+
+    <ellipse cx="166" cy="119" rx="16.5" ry="15.5" transform="rotate(-14 166 119)" fill="#ffffff" stroke="#4A3327" stroke-width="2.4" />
+    <circle cx="164" cy="116" r="12.2" fill="#4A3327" />
+    <circle cx="158.5" cy="114.5" r="3.4" fill="#ffffff" />
+
+    <!-- Cute Nose & Cat Smile -->
+    <path fill="#4A3327" d="M 134 150 Q 140 146 146 147 Q 143 153 141 154 Q 137 154 134 150 Z" />
+    <path stroke="#4A3327" stroke-width="2.8" stroke-linecap="round" fill="none"
+          d="M 131 159 Q 137 163 141 155 Q 147 160 152 153" />
+
+    <!-- Sweeping Whiskers (Warm Chocolate) -->
+    <path stroke="#4A3327" stroke-width="2.6" stroke-linecap="round" fill="none"
+          d="M 96 175 Q 81 186 69 200 M 102 182 Q 89 193 79 205 M 183 148 Q 194 145 203 144 M 185 156 Q 195 155 203 156" />
+  </g>
+
+  <!-- Minimalist Sage-Teal Standing Book (Matches Cat's Collar & Gold Bell!) -->
+  <g>
+    <rect x="200" y="34" width="40" height="190" rx="6" fill="#8DB59D" stroke="#4A3327" stroke-width="4.5" />
+    <line x1="212" y1="36" x2="212" y2="222" stroke="#4A3327" stroke-width="3" />
+    <!-- Gold Bookmark Ribbon -->
+    <path d="M 223 224 L 223 238 L 229 232 L 235 238 L 235 224 Z" fill="#F5D265" stroke="#4A3327" stroke-width="2.4" stroke-linejoin="round" />
+    <!-- Clean Spine/Cover Accents -->
+    <line x1="220" y1="74" x2="232" y2="74" stroke="#FDE8BE" stroke-width="3.2" stroke-linecap="round" />
+    <line x1="220" y1="86" x2="229" y2="86" stroke="#FDE8BE" stroke-width="3.2" stroke-linecap="round" />
+  </g>
+</svg>
