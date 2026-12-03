@@ -269,6 +269,40 @@
     font-weight: 500;
   }
 
+  /* ---------- Subtle slide references ---------- */
+
+  .refs {
+    margin-top: clamp(.75rem, 1.8vmin, 1.2rem);
+    padding-top: .55rem;
+    border-top: 1px solid var(--line);
+    font-size: clamp(.6rem, 1.05vmin, .7rem);
+    line-height: 1.45;
+    color: var(--ink-faint);
+  }
+
+  .refs strong {
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-right: .35em;
+  }
+
+  .refs a {
+    color: var(--ink-faint);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--line);
+    transition: color .2s, border-color .2s;
+  }
+
+  .refs a:hover {
+    color: var(--accent-deep);
+    border-bottom-color: var(--accent);
+  }
+
+  .refs .sep {
+    margin: 0 .4em;
+    opacity: .6;
+  }
+
   /* ---------- Chrome ---------- */
 
   .chrome {
@@ -746,6 +780,15 @@
             </ul>
           </div>
         </div>
+
+        <p class="refs rise d6">
+          <strong>Sources:</strong>
+          <a href="https://doi.org/10.1016/j.neubiorev.2026.107083" target="_blank" rel="noopener noreferrer">World Federation of ADHD (2026)</a><span class="sep">·</span>
+          <a href="https://doi.org/10.1016/j.eclinm.2022.101780" target="_blank" rel="noopener noreferrer">Chan et al. (2023)</a><span class="sep">·</span>
+          <a href="https://doi.org/10.1177/07067437261503698" target="_blank" rel="noopener noreferrer">LMIC Non-Pharmacological Scoping Review (2026)</a><span class="sep">·</span>
+          <a href="https://doi.org/10.1176/pn.38.22.0025a" target="_blank" rel="noopener noreferrer">Psychiatric News (2003)</a><span class="sep">·</span>
+          <a href="https://doi.org/10.1016/j.jsp.2019.10.005" target="_blank" rel="noopener noreferrer">Sibley et al. (2019)</a>
+        </p>
       </div>
     </section>
 
@@ -781,6 +824,11 @@
         <div class="banner rise d6" contenteditable="true" spellcheck="false">
           <strong>Current Focus:</strong> Attention &amp; executive function. <em>Next feature: movement breaks for hyperactivity.</em>
         </div>
+
+        <p class="refs rise d6">
+          <strong>Tool Reference:</strong>
+          <a href="https://activitywatch.net/" target="_blank" rel="noopener noreferrer">ActivityWatch (Open-Source Local Time Tracker)</a>
+        </p>
       </div>
     </section>
 
@@ -824,6 +872,13 @@
             </ul>
           </div>
         </div>
+
+        <p class="refs rise d6">
+          <strong>Sources:</strong>
+          <a href="https://doi.org/10.3758/s13428-022-02040-x" target="_blank" rel="noopener noreferrer">Hutt et al. (2024), Webcam Eye Tracking</a><span class="sep">·</span>
+          <a href="https://activitywatch.net/" target="_blank" rel="noopener noreferrer">ActivityWatch</a><span class="sep">·</span>
+          <a href="https://www.deconstructoroffun.com/blog/x0hd2ssr80y5n7gv0w967pg7hwd7tl" target="_blank" rel="noopener noreferrer">Deconstructor of Fun, Finch Retention (2026)</a>
+        </p>
       </div>
     </section>
 
@@ -867,6 +922,14 @@
             </ul>
           </div>
         </div>
+
+        <p class="refs rise d6">
+          <strong>Sources:</strong>
+          <a href="https://www.itu.int/en/mediacentre/Pages/PR-2026-11-03-Facts-and-Figures.aspx" target="_blank" rel="noopener noreferrer">ITU Facts &amp; Figures (2026)</a><span class="sep">·</span>
+          <a href="https://www.ftc.gov/enforcement/rules/rulemaking-regulatory-reform-proceedings/childrens-online-privacy-protection-rule" target="_blank" rel="noopener noreferrer">COPPA Rule (FTC)</a><span class="sep">·</span>
+          <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" target="_blank" rel="noopener noreferrer">GDPR (EU 2016/679)</a><span class="sep">·</span>
+          <a href="https://techpolicy.press/parental-consent-is-a-conundrum-for-online-child-safety" target="_blank" rel="noopener noreferrer">India DPDP Act 2023 Analysis (Tech Policy Press)</a>
+        </p>
       </div>
     </section>
 
@@ -908,13 +971,21 @@
         <div class="banner rise d6" contenteditable="true" spellcheck="false">
           <strong>Clear Scope:</strong> Pawmigo is a <strong>study aid</strong>, not a medical treatment.
         </div>
+
+        <p class="refs rise d6">
+          <strong>Sources:</strong>
+          <a href="https://activitywatch.net/" target="_blank" rel="noopener noreferrer">ActivityWatch</a><span class="sep">·</span>
+          <a href="https://www.ftc.gov/enforcement/rules/rulemaking-regulatory-reform-proceedings/childrens-online-privacy-protection-rule" target="_blank" rel="noopener noreferrer">COPPA Rule (FTC)</a><span class="sep">·</span>
+          <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" target="_blank" rel="noopener noreferrer">GDPR (EU 2016/679)</a><span class="sep">·</span>
+          <a href="https://techpolicy.press/parental-consent-is-a-conundrum-for-online-child-safety" target="_blank" rel="noopener noreferrer">India DPDP Act 2023 Analysis</a>
+        </p>
       </div>
     </section>
 
   </main>
 
   <footer class="chrome">
-    <span class="counter" id="counter" aria-live="polite">1 / 5</span>
+    <span class="counter" id="counter" aria-live="polite">1 / 6</span>
     <nav class="controls" aria-label="Slide navigation">
       <div class="dots" id="dots"></div>
       <button class="nav-btn" id="prev" aria-label="Previous slide" title="Previous (←)">‹</button>
