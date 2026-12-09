@@ -1,0 +1,13 @@
+{
+  "name": "pawmigo",
+  "productName": "Pawmigo",
+  "version": "0.5.0",
+  "description": "Focus buddy for students with ADHD (NeuroBuild 2026 prototype)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.6.0"
+  }
+}

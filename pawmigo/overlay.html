@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pawmigo overlay</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* Keep the pet moving unless the student picked "Still pet" in Settings. */
+(function(){ try { const p = JSON.parse(localStorage.getItem("tn-desk-v1") || "{}"); if (p.petMotion !== "still") { const mm = window.matchMedia.bind(window); window.matchMedia = q => /prefers-reduced-motion/.test(q) ? mm("(min-width:1px) and (max-width:0px)") : mm(q); document.documentElement.classList.add("pet-move"); } if (p.font) document.documentElement.dataset.font = p.font; } catch (e) {} })();
+</script>
+<script src="shared.js"></script>
+<script defer src="pets/study-companion.js"></script>
+<style>
+:root{--primary:#5B52D6;--primary-dark:#4A42B8;--soft:#E4E1FA;--text:#1F1D3D;--muted:#55537A;--line:#E2E0F2;--ok:#2F6F55;--scale:1.1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:calc(16px * var(--scale))}
+html,body{margin:0;background:transparent;font-family:var(--font);color:var(--text);line-height:1.45;overflow:hidden;user-select:none}
+body{font-size:1rem}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.card{position:relative;margin:8px;background:#fff;border:2px solid var(--line);border-radius:22px;box-shadow:0 8px 24px rgba(31,29,61,.18);overflow:hidden}
+.drag{-webkit-app-region:drag}
+.nodrag,button,input{-webkit-app-region:no-drag}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;background:linear-gradient(180deg,#EEEBFD,#fff)}
+.petwrap{display:inline-block;line-height:0}
+.pet-move .petwrap{animation:petbob 3.4s ease-in-out infinite}
+@keyframes petbob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-3px) rotate(-2deg)}60%{transform:translateY(0) rotate(1.5deg)}}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.petwrap .acc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:1.05rem}
+.who span{font-size:.8rem;color:var(--muted)}
+.hb{background:#fff;border:2px solid var(--line);border-radius:10px;min-width:34px;height:34px;font-size:.9rem;font-weight:800;line-height:1;padding:0 6px}
+.hb:hover{border-color:var(--primary)}
+.body{padding:4px 14px 14px}
+.bubble{background:var(--soft);border-radius:16px 16px 16px 4px;padding:10px 12px;margin:2px 0 10px;font-size:.95rem;font-weight:600}
+.bubble:empty{display:none}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.timer{font-size:1.6rem;font-weight:800;color:var(--primary);letter-spacing:.01em}
+.timer small{font-size:.7rem;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+.lvl{font-size:.85rem;font-weight:800;color:var(--muted)}
+.lvl.boss{color:var(--primary)}
+.progress{height:14px;background:var(--soft);border-radius:999px;overflow:hidden;margin:8px 0 3px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#8F88F0,var(--primary));border-radius:999px;transition:width .5s}
+.count{font-size:.82rem;color:var(--muted)}
+.tag{display:inline-block;font-size:.68rem;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:4px;background:#E5F4EC;color:var(--ok)}
+.tag.off{background:#F4F3FB;color:var(--muted)}
+.tag.warn{background:#FFF3D6;color:#7A4B00}
+.ms{list-style:none;padding:0;margin:10px 0 0;max-height:46vh;overflow:auto}
+.ms li{display:flex;align-items:flex-start;gap:10px;padding:9px 6px;border-radius:14px}
+.ms li.current{background:#F4F3FB;border:2px solid var(--primary);padding:7px 4px}
+.ms li.done .t{color:var(--muted);text-decoration:line-through}
+.ck{flex:none;width:32px;height:32px;border-radius:10px;border:3px solid #C9C4EE;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;padding:0;font-size:1rem}
+.ms li.done .ck{background:var(--ok);border-color:var(--ok)}
+.ms li.current .ck{border-color:var(--primary)}
+.t{flex:1;font-size:.95rem}
+.t b{font-weight:800}
+.mm{font-size:.72rem;color:var(--muted);background:#F4F3FB;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.panel{background:var(--soft);border-radius:16px;padding:10px 12px;margin:10px 0 0}
+.panel p{margin:0 0 8px;font-weight:800}
+.panel.tips{background:#FFF8E6;border:2px solid #F5DFA6}
+.panel.tips ul{margin:0 0 8px;padding-left:0;list-style:none}
+.panel.tips li{padding:5px 0;font-size:.92rem;border-top:1px dashed #F0D99C}
+.panel.tips li:first-child{border-top:none}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:2px solid transparent;border-radius:12px;padding:10px 13px;font-weight:800;font-size:.9rem}
+.btn.p{background:var(--primary);color:#fff}
+.btn.p:hover{background:var(--primary-dark)}
+.btn.g{background:#fff;border-color:var(--line)}
+.btn.g:hover{border-color:var(--primary)}
+.btn.big{width:100%;padding:14px;font-size:1.05rem}
+.foot{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.foot .btn{padding:9px 2px;font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:1px}
+.foot .btn span{font-size:1.15rem;line-height:1}
+.center{text-align:center}
+.center h2{margin:6px 0 4px;font-size:1.25rem}
+.xp{font-weight:800;color:var(--primary);font-size:1.1rem}
+.big-timer{font-size:2.6rem;font-weight:800;color:var(--primary);margin:4px 0}
+.muted{color:var(--muted);font-size:.88rem}
+.small{background:#FFF8E6;border:1px solid #F5DFA6;border-radius:12px;padding:8px 10px;margin:8px 0 0;font-size:.9rem;text-align:left}
+.breath{display:flex;justify-content:center;margin:10px 0}.ring{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#CFC9F7,#7C74E8);animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%{transform:scale(.55)}40%{transform:scale(1)}100%{transform:scale(.55)}}
+.resize{position:absolute;left:0;bottom:0;width:22px;height:22px;cursor:nesw-resize;-webkit-app-region:no-drag;background:linear-gradient(45deg,transparent 45%,#C9C4EE 45%,#C9C4EE 55%,transparent 55%,transparent 70%,#C9C4EE 70%,#C9C4EE 80%,transparent 80%);border-bottom-left-radius:20px}
+.mini{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.mini .info{flex:1;min-width:0}
+.mini .info b{font-size:.85rem}
+.mini .progress{margin:5px 0 0;height:9px}
+/* follow-the-star calibration (team repo 5-point monitor-edge calibration) */
+#calib{position:fixed;inset:0;background:rgba(31,29,61,.62);z-index:10}
+#calib .star{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;color:#B7811F;transition:left .35s ease,top .35s ease;filter:drop-shadow(0 0 14px #FFE38A)}
+.pet-move #calib .star{animation:twinkle 1s ease-in-out infinite}
+#calib .star .ic{width:84px;height:84px;fill:#FFD362;stroke-width:1.5}
+@keyframes twinkle{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+#calib .msg{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:#fff;border-radius:20px;padding:14px 22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);min-width:320px}
+#calib .msg b{font-size:1.3rem;display:block}
+#calib .skip{position:absolute;right:24px;bottom:24px}
+@media (prefers-reduced-motion:reduce){*:not(.petwrap){transition:none!important}.ring{animation:none!important}}
+/* look-away alert: amber at 3 s, warm coral glow at 7 s, green when back (no red, nothing scary) */
+.card{transition:border-color .3s,box-shadow .3s}
+.card.look1{border-color:#F2B84B;box-shadow:0 0 0 5px rgba(242,184,75,.45),0 8px 24px rgba(31,29,61,.18)}
+.card.look2{border-color:#EE7F4F;animation:alertGlow 1.1s ease-in-out infinite}
+@keyframes alertGlow{0%,100%{box-shadow:0 0 0 5px rgba(238,127,79,.4),0 8px 24px rgba(31,29,61,.18)}50%{box-shadow:0 0 0 12px rgba(242,184,75,.6),0 8px 34px rgba(238,127,79,.5)}}
+.card.back{border-color:#3FA77A;box-shadow:0 0 0 6px rgba(63,167,122,.35),0 8px 24px rgba(31,29,61,.18)}
+.alert{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;margin:2px 0 10px;font-weight:800;font-size:1rem}
+.alert .ic{width:2em;height:2em;flex:none}
+.alert small{display:block;font-weight:600;font-size:.82rem;margin-top:2px}
+.alert.l1{background:#FFF3D6;color:#6B4300;border:2px solid #F2B84B}
+.alert.l2{background:linear-gradient(100deg,#FFB38A,#FFD98A);color:#3D1C00;border:2px solid #EE7F4F;font-size:1.12rem}
+.alert.l2 .ic{animation:ring .7s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+.alert.back{background:#E5F4EC;color:#1E5A40;border:2px solid #3FA77A}
+.mini.look1{background:#FFF3D6}.mini.look2{background:linear-gradient(100deg,#FFB38A,#FFD98A)}.mini.back{background:#E5F4EC}
+.demo-strip{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#5B52D6,#7C74E8);color:#fff;font-size:.8rem;font-weight:700;padding:7px 10px;line-height:1.3}
+.demo-strip b{background:#fff;color:#5B52D6;border-radius:999px;padding:1px 7px;font-size:.68rem;letter-spacing:.06em;flex:none}
+.demo-strip span{flex:1}
+.demo-strip button{background:#fff;color:#4A42B8;border:none;border-radius:999px;padding:3px 9px;font-size:.72rem;font-weight:800;flex:none}
+.hb.off{color:#9A97B8}
+@media (prefers-reduced-motion:reduce){.card.look2,.alert.l2 .ic{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div id="full">
+    <header class="drag">
+      <span class="petwrap" id="petHead" style="position:relative"><study-companion id="pet" pet="cat" state="focused" style="--pet-size:calc(70px * var(--scale))" aria-hidden="true"></study-companion><span id="accHead"></span></span>
+      <div class="who"><b id="petName">Pet</b><span id="petAct">is locking in</span></div>
+      <button class="hb" data-act="fontDown" title="Smaller text" aria-label="Smaller text">A−</button>
+      <button class="hb" data-act="fontUp" title="Bigger text" aria-label="Bigger text">A+</button>
+      <button class="hb" data-act="toggleSound" id="sndBtn" title="Sound on or off" aria-label="Sound on or off"><span data-ic="music"></span></button>
+      <button class="hb" data-act="openMain" title="Open the main window" aria-label="Open the main window"><span data-ic="expand"></span></button>
+      <button class="hb" data-act="mini" title="Hide (Ctrl+Shift+Space)" aria-label="Hide to a small bar"><span data-ic="minus"></span></button>
+    </header>
+    <div id="demoStrip"></div>
+    <div class="body" id="body"></div>
+  </div>
+  <div id="miniView" class="mini drag" hidden>
+    <span class="petwrap"><study-companion id="petMini" pet="cat" state="focused" style="--pet-size:48px" aria-hidden="true"></study-companion></span>
+    <div class="info"><b id="miniText">Focus</b><div class="progress"><span id="miniBar" style="width:0%"></span></div></div>
+    <button class="hb" data-act="full" title="Show missions" aria-label="Show missions"><span data-ic="plus"></span></button>
+  </div>
+  <div class="resize" id="resize" title="Drag to resize" aria-hidden="true"></div>
+</div>
+<div id="calib" hidden>
+  <div class="star" id="star"><span data-ic="star"></span></div>
+  <div class="msg"><span class="petwrap"><study-companion id="petCal" pet="cat" state="focused" style="--pet-size:80px" aria-hidden="true"></study-companion></span>
+    <b id="calTitle">Follow the star with your eyes!</b><span class="muted" id="calStep">Getting the camera ready…</span></div>
+  <button class="btn g skip" data-act="calSkip">Skip</button>
+</div>
+<video id="cam" playsinline muted hidden></video><canvas id="camCanvas" hidden></canvas>
+<script>
+"use strict";
+let S = null, mode = "full";
+document.querySelectorAll("[data-ic]").forEach(e => { e.innerHTML = ic(e.dataset.ic); });
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+const rich = t => { const e = esc(t); const i = e.indexOf(" "); const b = i > 0 ? "<b>" + e.slice(0, i) + "</b>" + e.slice(i) : "<b>" + e + "</b>"; return b.replace(/\b(\d+(?: to \d+)?)\b/g, "<b>$1</b>"); };
+const fmt = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+const act = (a, v) => window.desk && window.desk.action(a, v);
+const PSTATE = { locking:"focused", checking:"checking", resting:"resting", celebrating:"celebrating", encouraging:"encouraging" };
+const PETS = () => [$("#pet"), $("#petMini"), $("#petCal")];
+let lastPetState = "", lastAcc = null;
+
+/* overlay size + text size, remembered on this device */
+const OV = (() => { try { return Object.assign({ scale:1.1, width:420 }, JSON.parse(localStorage.getItem("tn-overlay") || "{}")); } catch (e) { return { scale:1.1, width:420 }; } })();
+function saveOV(){ try { localStorage.setItem("tn-overlay", JSON.stringify(OV)); } catch (e) {} }
+function applyScale(){ document.documentElement.style.setProperty("--scale", OV.scale); fit(); }
+applyScale();
+if (window.desk && window.desk.resizeOverlay) setTimeout(() => window.desk.resizeOverlay(OV.width), 50);
+
+function setPet(state, kind){
+  for (const el of PETS()) if (el.getAttribute("pet") !== kind) el.setAttribute("pet", kind);
+  const st = PSTATE[state] || "focused";
+  if (st !== lastPetState) {
+    lastPetState = st;
+    for (const el of PETS()) { if (el.play) { try { el.play(st); } catch (e) { el.setAttribute("state", st); } } else el.setAttribute("state", st); }
+  }
+}
+function timerText(){
+  if (!S) return "";
+  if (!S.started) return S.planMs ? fmt(S.planMs) : "0:00";
+  const now = S.pausedAt || Date.now();
+  if (!S.planMs) return fmt(now - S.focusEndsAt);
+  const left = S.focusEndsAt - now;
+  return left >= 0 ? fmt(left) : "+" + fmt(-left);
+}
+const camText = g => ({ off:"off", unreachable:"not found", calibrating:"calibrating", loading:"starting", denied:"blocked", error:"unavailable", on:"sees you", away:"looking away", noface:"can't see you" })[g] || "on";
+
+function render(){
+  if (!S) return;
+  setPet(S.petState, S.pet.kind);
+  if (S.accessory !== lastAcc) { lastAcc = S.accessory; $("#accHead").innerHTML = window.accessorySVG(S.accessory || ""); }
+  const th = (window.THEMES || {})[S.theme] || ["#EEEBFD", "#fff"];
+  document.querySelector("header").style.background = `linear-gradient(180deg,${th[0]},#fff)`;
+  $("#petHead").hidden = !!S.petOutside;
+  $("#petName").textContent = S.pet.name;
+  $("#petAct").textContent = S.activity;
+  const L = S.look || { level:0 }, lookCls = L.back ? "back" : L.level ? "look" + L.level : "";
+  $("#card").className = "card " + lookCls;
+  $("#miniView").className = "mini drag " + lookCls;
+  $("#sndBtn").classList.toggle("off", S.soundOn === false);
+  $("#sndBtn").title = S.soundOn === false ? "Sound is off" : "Sound is on";
+  $("#demoStrip").innerHTML = S.demo ? `<div class="demo-strip"><b>DEMO ${S.demo.step}/${S.demo.total}</b><span>${esc(S.demo.text)}</span><button data-act="demoStop">Stop</button></div>` : "";
+  $("#miniText").textContent = L.level === 2 ? "Eyes back here?" : L.back ? "Welcome back!" : `Level ${S.level.i + 1}/${S.level.n} · ${S.done}/${S.total} missions`;
+  $("#miniBar").style.width = Math.round(S.done / S.total * 100) + "%";
+  const b = $("#body");
+  const camCls = S.gaze === "away" || S.gaze === "noface" ? "warn" : ["off","error","denied","unreachable"].includes(S.gaze) ? "off" : "";
+  const tags = `<span class="tag ${S.monitor ? "" : "off"}">${ic("monitor")} ${S.monitor ? "app check on" : "app check off"}</span><span class="tag ${camCls}">${ic("camera")} ${camText(S.gaze)}</span>${S.aw !== "off" ? `<span class="tag ${S.aw === "on" ? "" : "off"}">${ic("eye")} ActivityWatch ${S.aw === "on" ? "on" : "not found"}</span>` : ""}`;
+
+  if (S.mode === "levelDone" || S.mode === "final") {
+    b.innerHTML = `<div class="center">
+      <h2>${ic("sparkle")} ${esc(S.line || "Level cleared!")}</h2>
+      <p class="xp">+${S.levelXP} XP</p>
+      <p class="muted">${esc(S.pet.name)} · Level ${S.petLevel}</p>
+      <div class="progress"><span style="width:${S.xpPct}%"></span></div>
+      ${S.health ? `<p class="small">${esc(S.health)}</p>` : ""}
+      <div class="btns" style="justify-content:center;margin-top:12px">${S.mode === "final"
+        ? `<button class="btn p big" data-act="summary">See my summary ${ic("trophy")}</button>`
+        : `<button class="btn g" data-act="take5">${ic("cup")} Take a break</button><button class="btn p" data-act="nextLevel">Next level ${ic("arrow")}</button>`}</div>
+      ${S.mode === "final" ? "" : `<p><button class="btn g" data-act="end" style="margin-top:8px">Stop for now (you keep everything)</button></p>`}
+    </div>`;
+    return;
+  }
+  if (S.mode === "calm" && S.calm) {
+    const move = S.calm.type === "move";
+    b.innerHTML = `<div class="center">
+      <h2>${move ? (ic("move") + " 1-minute movement break") : (ic("wind") + " Slow breathing")}</h2>
+      ${move ? `<p class="muted"><b>Stand up</b> · roll your shoulders · reach for the sky · shake your hands</p>${S.calm.progress != null ? `<div class="progress"><span style="width:${S.calm.progress}%"></span></div><p class="muted">Movement noticed: <b>${S.calm.progress}%</b></p>` : ""}`
+        : `<div class="breath"><div class="ring"></div></div><p class="muted" id="breathTxt">Breathe in…</p>`}
+      <div class="big-timer" id="calmT">${fmt(S.calm.endsAt - Date.now())}</div>
+      <button class="btn p big" data-act="calmDone">I'm done</button></div>`;
+    return;
+  }
+  if (S.mode === "break" || S.mode === "paused") {
+    const isBreak = S.mode === "break";
+    b.innerHTML = `<div class="center">
+      <h2>${isBreak ? (ic("cup") + " ") : (ic("pause") + " ")}${esc(S.line)}</h2>
+      ${isBreak ? `${S.autoBreak ? `<p class="muted">${esc(S.pet.name)} planned this break for you. Breaks never cost XP.</p>` : ""}<div class="big-timer" id="brk">${fmt(S.breakEndsAt - Date.now())}</div><p class="muted">${ic("move")} Stand up · ${ic("drop")} drink water · ${ic("tree")} look far away</p>` : `<p class="muted">Your progress is saved.</p>`}
+      ${S.parked.length ? `<div class="small"><b>Parked thoughts:</b> ${S.parked.map(esc).join(" · ")}</div>` : ""}
+      <div class="btns" style="justify-content:center;margin-top:12px">
+        <button class="btn p big" data-act="${isBreak ? "breakDone" : "resume"}">${isBreak ? "I'm ready " + ic("arrow") : "Resume " + ic("arrow")}</button></div>
+      ${isBreak ? "" : `<p><button class="btn g" data-act="end" style="margin-top:8px">End session</button></p>`}
+    </div>`;
+    return;
+  }
+  const cur = S.missions.find(m => m.current), pct = Math.round(S.done / S.total * 100);
+  const alertBox = L.back ? `<div class="alert back" role="status">${ic("checkCircle")}<div>Welcome back!<small>Keep going. You've got this.</small></div></div>`
+    : L.level === 2 ? `<div class="alert l2" role="alert">${ic("bell")}<div>${L.noface ? "I can't see you. Still there?" : "Hey! Eyes back on your mission?"}<small>${cur ? "Next: " + esc(cur.text) : "Your missions are waiting."}</small></div></div>`
+    : L.level === 1 ? `<div class="alert l1" role="status">${ic("eyeOff")}<div>${esc(S.pet.name)} noticed you looked away<small>Take your time. Come back when you're ready.</small></div></div>` : "";
+  b.innerHTML = `
+    ${alertBox}
+    <div class="bubble"${L.level === 2 ? " hidden" : ""}>${esc(S.line || "")}</div>
+    <div class="row"><div class="timer"><small>${S.planMs ? "Time left" : "Focus"}</small><span id="timer">${timerText()}</span></div><div class="lvl ${S.level.boss ? "boss" : ""}">${S.level.boss ? (ic("star") + " Final boss") : `Level ${S.level.i + 1} of ${S.level.n}`}</div></div>
+    <div class="lvl" style="margin-top:2px">${esc(S.level.name)}${S.nextBreakIn != null && S.started ? ` · ${ic("cup")} break in ${Math.max(1, Math.ceil(S.nextBreakIn / 60000))} min` : ""}</div>
+    <div class="progress" role="progressbar" aria-label="Plan progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+    <div class="row"><span class="count"><b>${S.done}</b> of ${S.total} missions</span><span>${tags}</span></div>
+    <ul class="ms">${S.missions.map((m, i) => `<li class="${m.done ? "done" : ""} ${m.current ? "current" : ""}">
+      <button class="ck" data-act="${m.quiz ? "quiz" : "done"}" data-v="${i}" ${m.done || !S.started ? "disabled" : ""} aria-label="${m.done ? "Done" : "Mark done"}">${m.done ? ic("check") : ""}</button>
+      <span class="t">${m.quiz ? (ic("trophy") + " ") : ""}${rich(m.text)}</span><span class="mm">${m.minutes}m</span></li>`).join("")}</ul>
+    ${S.tips ? `<div class="panel tips"><p>${ic("puzzle")} Stuck? Try one of these:</p><ul>${S.tips.map(t => `<li>${ic("bulb")} ${esc(t)}</li>`).join("")}</ul><div class="btns"><button class="btn p" data-act="tipClose">Got it ${ic("check")}</button><button class="btn g" data-act="tipMore">Another tip</button></div></div>` : ""}
+    ${S.nudge ? `<div class="panel"><p>${esc(S.nudge.text)}</p><div class="btns">${S.nudge.buttons.map(x => `<button class="btn ${x.primary ? "p" : "g"}" data-act="nudge" data-v="${x.v}">${esc(x.label)}</button>`).join("")}</div></div>` : ""}
+    ${!S.started ? `<div style="margin-top:12px"><button class="btn p big" data-act="begin">${ic("play")} Begin</button></div>`
+      : cur && cur.quiz ? `<div style="margin-top:12px"><button class="btn p big" data-act="quiz">${ic("star")} Start the final boss</button></div>` : ""}
+    <div class="foot">
+      <button class="btn g" data-act="stuck" ${S.started ? "" : "disabled"}><span>${ic("puzzle")}</span>Stuck</button>
+      <button class="btn g" data-act="take5" ${S.started ? "" : "disabled"}><span>${ic("cup")}</span>Break</button>
+      <button class="btn g" data-act="pause" ${S.started ? "" : "disabled"}><span>${ic("pause")}</span>Pause</button>
+      <button class="btn g" data-act="end"><span>${ic("flag")}</span>End</button>
+    </div>`;
+}
+
+document.body.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  const a = el.dataset.act;
+  if (a === "mini" || a === "full") { act(a); return; }
+  if (a === "fontUp" || a === "fontDown") { OV.scale = Math.round(Math.max(0.85, Math.min(1.6, OV.scale + (a === "fontUp" ? 0.1 : -0.1))) * 100) / 100; saveOV(); applyScale(); return; }
+  if (a === "calSkip") { window.camCtl && window.camCtl.skipCalibration(); return; }
+  act(a, el.dataset.v);
+});
+
+/* drag the bottom-left corner to make the overlay wider or narrower */
+(() => {
+  const h = $("#resize"); let sx = 0, sw = 0, on = false;
+  h.addEventListener("pointerdown", e => { on = true; sx = e.screenX; sw = window.innerWidth; h.setPointerCapture(e.pointerId); });
+  h.addEventListener("pointermove", e => { if (!on) return; const w = Math.round(Math.max(340, Math.min(720, sw + (sx - e.screenX)))); if (Math.abs(w - OV.width) >= 4) { OV.width = w; window.desk && window.desk.resizeOverlay(w); } });
+  h.addEventListener("pointerup", () => { on = false; saveOV(); fit(); });
+})();
+
+function fit(){ if (mode === "full" && window.desk && window.desk.fitHeight && !document.body.classList.contains("calibrating")) requestAnimationFrame(() => window.desk.fitHeight(Math.ceil($("#card").getBoundingClientRect().height) + 18)); }
+function applyMode(m){
+  mode = m;
+  $("#full").hidden = m === "mini";
+  $("#miniView").hidden = m !== "mini";
+  $("#resize").hidden = m === "mini";
+  fit();
+}
+
+/* the pet "does its own thing" now and then while you work */
+setInterval(() => {
+  if (!S || S.mode !== "focus" || S.petState !== "locking" || S.nudge || S.tips || !S.started) return;
+  if (Math.random() < 0.45) { const p = $("#pet"); const st = Math.random() < 0.6 ? "checking" : "encouraging"; if (p.play) { try { p.play(st); } catch (e) {} } }
+}, 22000);
+
+if (window.desk) {
+  let lastCal = 0;
+  window.desk.onState(s => {
+    S = s; render(); fit();
+    if (window.camCtl) {
+      if (S.cam === "builtin" && S.started) window.camCtl.start(); else window.camCtl.stop();
+      if (S.calibrate && S.calibrate !== lastCal) { lastCal = S.calibrate; window.camCtl.calibrate(); }
+      window.camCtl.breakVerify(S.mode === "calm" && S.calm && S.calm.type === "move");
+    }
+  });
+  window.desk.onMode(applyMode);
+}
+setInterval(() => {
+  if (!S) return;
+  const t = $("#timer"); if (t) t.textContent = timerText();
+  const br = $("#brk"); if (br) br.textContent = fmt(S.breakEndsAt - Date.now());
+  const ct = $("#calmT"); if (ct && S.calm) ct.textContent = fmt(S.calm.endsAt - Date.now());
+  const bt = $("#breathTxt"); if (bt) bt.textContent = (Date.now() % 10000) < 4000 ? "Breathe in…" : "Breathe out…";
+}, 1000);
+</script>
+<script type="module">
+/* Built-in camera engine: the team repo's NeuroTracker (MediaPipe) + AttentionEngine,
+   including its 5-point monitor-edge calibration ("follow the star").
+   Frames are processed in memory only; nothing is recorded, stored or sent. */
+import { NeuroTracker } from "./neuro/tracker.js";
+import { AttentionEngine } from "./neuro/gazeModel.js";
+let tracker = null, engine = null, stream = null, timer = null, lastSend = 0, starting = false, wanted = false;
+let calWanted = false, calStart = 0, startedAt = 0, gotFrame = false;
+const video = document.getElementById("cam"), canvas = document.getElementById("camCanvas");
+const send = d => window.desk && window.desk.action("gaze", d);
+const $ = s => document.querySelector(s);
+
+async function start(){
+  wanted = true;
+  if (stream || starting) return;
+  starting = true;
+  try {
+    tracker = tracker || new NeuroTracker();
+    send({ status:"loading" });
+    await tracker.init();
+    engine = engine || new AttentionEngine();
+    stream = await navigator.mediaDevices.getUserMedia({ video:{ width:640, height:360, facingMode:"user" }, audio:false });
+    if (!wanted) { stop(); return; }
+    video.srcObject = stream; await video.play();
+    timer = setInterval(step, 90);
+  } catch (e) {
+    console.warn("Camera unavailable:", e);
+    send({ status:e && e.name === "NotAllowedError" ? "denied" : "error" });
+    endCalibration(false);
+    stop();
+  } finally { starting = false; }
+}
+function stop(){
+  wanted = false;
+  clearInterval(timer); timer = null; startedAt = 0; gotFrame = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  video.srcObject = null;
+}
+function showCalibration(){
+  document.body.classList.add("calibrating");
+  $("#calib").hidden = false; $("#card").hidden = true;
+  $("#calStep").textContent = "Getting the camera ready…";
+  $("#star").style.left = "50%"; $("#star").style.top = "50%";
+  window.desk && window.desk.calibrateMode(true);
+}
+function endCalibration(ok){
+  if (!document.body.classList.contains("calibrating")) return;
+  calWanted = false;
+  if (engine && engine.active) engine.cancelCalibration();
+  window.desk && window.desk.calibrateMode(false);
+  document.body.classList.remove("calibrating");
+  $("#calib").hidden = true; $("#card").hidden = false;
+  send({ status:ok ? "calibrated" : "skipped" });
+}
+function step(){
+  const now = performance.now(), d = tracker.processFrame(video, canvas, false, now);
+  if (!startedAt) startedAt = now;
+  if (!d) { if (!gotFrame && now - startedAt > 15000) { send({ status:"error" }); endCalibration(false); stop(); } return; }
+  gotFrame = true;
+  const ex = d.faceDetected ? (d.blendEyeX || 0) * 0.55 + (d.irisRelX || 0) * 2.4 : 0;
+  const ey = d.faceDetected ? (d.blendEyeY || 0) * 0.65 + (d.irisRelY || 0) * 2.2 : 0;
+  if (calWanted && !engine.active) { engine.startCalibration("mediapipe"); calStart = now; }
+  if (engine.active) {
+    if (now - calStart > 20000) { endCalibration(false); return; }
+    if (!d.faceDetected) { $("#calStep").textContent = "I can't see your face yet. Sit in front of the camera."; return; }
+    const res = engine.recordCalibrationFrame(d.yaw, d.pitch, ex, ey, now);
+    if (res.done) { endCalibration(true); return; }
+    if (res.point) { $("#star").style.left = res.point.left; $("#star").style.top = res.point.top; $("#calStep").textContent = `Look at the star · step ${res.stepNumber} of ${res.totalSteps}`; }
+    return;
+  }
+  const onScreen = d.faceDetected ? engine.evaluate(d.yaw, d.pitch, ex, ey, tracker.headPoseOnlyMode).onScreen : false;
+  if (now - lastSend >= 400) { lastSend = now; send({ status:"ok", face:d.faceDetected, onScreen, restlessness:d.restlessness, breakProgress:d.breakProgress }); }
+}
+window.camCtl = {
+  start, stop,
+  calibrate(){ calWanted = true; showCalibration(); start(); },
+  skipCalibration(){ endCalibration(false); },
+  breakVerify(on){ if (!tracker || !tracker.ready) return; if (on && !tracker.breakActive) tracker.startActiveBreakVerification(); if (!on && tracker.breakActive) tracker.stopActiveBreakVerification(); }
+};
+if (window.desk) window.desk.onCameraOff(() => { endCalibration(false); stop(); });
+</script>
+</body>
+</html>

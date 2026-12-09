@@ -16,4 +16,4 @@ Pawmigo is a desktop app for students with ADHD, built for the NeuroBuild AI Cha
 Data stays on the computer, and every tracking feature is opt-in. Video is never recorded or sent. Users can view and delete their data. The wording is non-shaming and fits the user's age. Pawmigo is a support tool, not a diagnostic tool.
 
 ## Status
-Prototype version 0.5, built with Electron. The source code (the `pawmigo` folder) will be uploaded next. A Windows build (`Pawmigo.exe`) will be attached under Releases.
+Prototype version 0.5.0, built with Electron. The source code is in [`pawmigo/`](pawmigo/) ([run from source](pawmigo/README.md)), and the standalone Windows build (`Pawmigo-win.zip`, containing `Pawmigo.exe`) is attached on the [v0.5.0 GitHub Release](https://github.com/hopelessmelancholy/NeurobuildHackathon2026Mapua/releases/tag/v0.5.0).

@@ -4,7 +4,7 @@
 
 Pawmigo is a student focus companion designed to help students go from planning a study session to finishing it. The planned Tauri desktop app combines AI-assisted task planning, timely distraction nudges, and a virtual pet that grows as students build study habits.
 
-**Current demo:** a web UI with a Python backend for native Windows tracking and a standalone Rust ActivityWatch smoke-test tool. The Tauri app and the features below are product goals, not shipped capabilities.
+**Current demo:** the **Pawmigo v0.5.0 Electron desktop prototype** ([`pawmigo/`](pawmigo/) and Windows `Pawmigo.exe` on [GitHub Releases](https://github.com/hopelessmelancholy/NeurobuildHackathon2026Mapua/releases/tag/v0.5.0)), alongside the earlier [`neuropet/`](neuropet/) web UI and Python backend for native Windows tracking, plus a standalone Rust ActivityWatch smoke-test tool. The planned Tauri rewrite remains a future product goal.
 
 ## Made by NeuroBuild Group 4
 
@@ -29,6 +29,8 @@ Faculty lead: Nicholas Dale D. Talubo
 
 | Part | Location | Start here |
 | --- | --- | --- |
+| Pawmigo desktop prototype v0.5.0 (Electron app) | [`pawmigo/`](pawmigo/) | [Overview](PAWMIGO.md) · [Run from source](pawmigo/README.md) |
+| Windows build (`Pawmigo.exe`, no install) | GitHub Releases (`v0.5.0`) | [Download `Pawmigo-win.zip`](https://github.com/hopelessmelancholy/NeurobuildHackathon2026Mapua/releases/tag/v0.5.0) |
 | Pawmigo web UI, virtual pet, and browser gaze prototype | [`neuropet/src/`](neuropet/src/) | [Prototype setup](neuropet/README.md) |
 | Python API and native Windows activity tracking | [`neuropet/backend/`](neuropet/backend/) | [Windows backend setup](neuropet/README.md#native-windows-quick-start-full-camera--active-app--alt-tab-tracking) |
 | Standalone Rust ActivityWatch client and smoke-test CLI | [`src/`](src/) and [`tests/`](tests/) | [ActivityWatch setup](#windows-demo-activitywatch-setup) |
